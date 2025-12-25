@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Super Chat Group</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS STYLES --- */
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #121212; /* Dark Background */
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header Design */
+        header {
+            background: #1f1f2e;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #00d4ff; /* Cyan Color */
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        /* Chat Area */
+        #messages {
+            list-style-type: none;
+            margin: 0;
+            padding: 80px 10px 80px 10px; /* Top/Bottom padding for header/input */
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Message Bubble Design */
+        #messages li {
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 80%;
+            width: fit-content;
+            line-height: 1.4;
+            font-size: 0.95rem;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Message Styling */
+        .message-data {
+            background: #2b2b3b;
+            border-bottom-left-radius: 2px;
+            align-self: flex-start; /* Messages on left */
+        }
+
+        /* User Name Style within message */
+        .username {
+            display: block;
+            font-size: 0.75rem;
+            color: #00d4ff;
+            margin-bottom: 2px;
+            font-weight: bold;
+        }
+
+        /* Input Area Design */
+        #form {
+            background: #1f1f2e;
+            padding: 10px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+        }
+
+        #input {
+            border: none;
+            padding: 12px 20px;
+            flex-grow: 1;
+            border-radius: 30px;
+            background: #2b2b3b;
+            color: white;
+            font-family: inherit;
+            margin-right: 10px;
+        }
+
+        #input:focus {
+            outline: 2px solid #00d4ff;
+        }
+
+        #form > button {
+            background: linear-gradient(45deg, #00d4ff, #005bea);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        #form > button:active {
+            transform: scale(0.95);
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>💬 My Group Chat</header>
+
+    <ul id="messages"></ul>
+
+    <form id="form" action="">
+        <input id="input" autocomplete="off" placeholder="Type a message..." />
+        <button>Send</button>
+    </form>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        var socket = io();
+        var form = document.getElementById('form');
+        var input = document.getElementById('input');
+        var messages = document.getElementById('messages');
+
+        // Step 1: User se naam poocho
+        let userName = prompt("Enter your name to join chat:");
+        if(!userName) userName = "Anonymous"; // Agar naam nahi diya to Anonymous
+
+        // Step 2: Message bhejna
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (input.value) {
+                // Hum ab sirf text nahi, ek object bhejenge jisme naam bhi ho
+                const data = {
+                    name: userName,
+                    msg: input.value
+                };
+                socket.emit('chat message', data);
+                input.value = '';
+            }
+        });
+
+        // Step 3: Message receive karna aur dikhana
+        socket.on('chat message', function(data) {
+            var item = document.createElement('li');
+            
+            // Design ke hisab se HTML banana
+            // Agar data purana (string) hai to simple text, naya (object) hai to styled
+            if(typeof data === 'object') {
+                item.classList.add('message-data');
+                item.innerHTML = `<span class="username">${data.name}</span>${data.msg}`;
+            } else {
+                item.textContent = data; // Purane messages ke liye support
+                item.style.background = "#444";
+            }
+            
+            messages.appendChild(item);
+            window.scrollTo(0, document.body.scrollHeight);
+        });
+    </script>
+</body>
+</html>
